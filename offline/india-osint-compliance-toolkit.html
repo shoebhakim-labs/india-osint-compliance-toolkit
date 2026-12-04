@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>India OSINT &amp; Compliance Toolkit (offline edition)</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0f1218;--card:#161b24;--line:#2a3140;--fg:#e8ecf2;--mu:#9aa4b5;--acc:#ff7a1a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html{background:var(--bg);color:var(--fg)}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}h1,h2,h3{line-height:1.2}
+.x-wrap{max-width:1100px;margin:0 auto;padding:0 20px}.x-sec{padding:48px 0}.x-tint{background:#121720}
+.x-head{padding:48px 0 24px;border-bottom:1px solid var(--line)}.x-head h1{font-size:clamp(28px,5vw,44px);margin:0 0 12px}
+.x-lab{color:var(--acc);font-weight:700;font-size:14px}.x-lede{color:var(--mu);font-size:17px}
+.x-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#111;font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
+.x-btn.o{background:transparent;color:var(--fg)}
+.x-foot{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--mu);font-size:14px}
+
+#clock [hidden]{display:none!important}
+.t-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.t-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid #2f7d5a;background:rgba(47,125,90,.12);color:#7fd6ad;font-size:13px;font-weight:700;margin:0 0 14px}
+.t-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#3ccf8e}
+.t-card{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px);background:var(--card,#fff)}
+.t-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.t-f{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--mu)}
+.t-f input,.t-f select,.t-f textarea{font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#111;width:100%;box-sizing:border-box}
+.t-f textarea{font-family:var(--mono,monospace);font-size:13px;min-height:180px}
+.t-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:28px 16px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;margin:0 0 16px}
+.t-drop.on,.t-drop:focus-visible{border-color:var(--acc);outline:none}
+.t-drop b{font-size:16px}
+.t-drop input{position:absolute;width:1px;height:1px;opacity:0}
+.t-mu{color:var(--mu);font-size:13.5px;line-height:1.5}
+.t-warn{color:#f0a04b;font-weight:600}
+.t-ok{color:#5fcf98;font-weight:600}
+.t-mono{font-family:var(--mono,monospace);word-break:break-all;font-size:13px}
+.t-kv{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.t-kv th{text-align:left;font-weight:600;color:var(--mu);padding:8px 12px 8px 0;vertical-align:top;width:36%;border-bottom:1px solid var(--line)}
+.t-kv td{padding:8px 0;border-bottom:1px solid var(--line);word-break:break-word}
+.t-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.t-sm{padding:8px 14px!important;font-size:13.5px!important}
+.t-q{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.t-q li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.t-q li>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.t-q code{font-size:12.5px;word-break:break-all;color:var(--mu)}
+.t-ex{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.t-prev{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.t-flags,.t-checks{margin:10px 0;padding-left:20px;line-height:1.55;font-size:14.5px}
+.t-checks{list-style:none;padding:0}
+.t-checks li{padding:6px 0 6px 22px;position:relative}
+.t-checks li::before{content:"";position:absolute;left:4px;top:13px;width:9px;height:9px;border-radius:50%;background:#8a93a3}
+.t-checks li.ok::before{background:#3ccf8e}.t-checks li.warn::before{background:#f0a04b}
+.t-badges{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.t-b{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
+.t-b.ok{border-color:#2f7d5a;color:#5fcf98}.t-b.warn{border-color:#a8692a;color:#f0a04b}.t-b.info{color:var(--mu)}
+.t-scroll{overflow-x:auto}
+.t-tbl{width:100%;min-width:620px;border-collapse:collapse;font-size:13px}
+.t-tbl th,.t-tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+.t-h3{font-size:17px;margin:18px 0 8px}
+.t-ol{margin:0;padding-left:22px;line-height:1.6;font-size:14.5px}
+.t-ws h3{margin:0 0 6px}
+.t-sign{margin-top:22px;font-size:14px}
+.t-w2{grid-column:1/-1}
+.t-cks{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14.5px}
+.t-cks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.t-cks input{width:auto}
+.t-cert{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.t-cert h4{margin:0 0 4px;font-size:16px}
+.t-decl{font-size:14px;line-height:1.6;margin:10px 0}
+.t-box{display:inline-block;min-width:1.1em;font-family:var(--mono,monospace)}
+.t-link{font-weight:700}
+.t-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px;padding:16px 18px;border:1.5px solid var(--acc);border-radius:14px}
+.t-cta p{margin:0;flex:1 1 320px}
+.t-sec+.t-sec{border-top:1px solid var(--line)}
+.iq details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;background:var(--card,#fff);max-width:900px}
+.iq summary{font-weight:700;cursor:pointer;font-size:16px}
+.iq details p{margin:10px 0 0;line-height:1.6}
+@media(max-width:800px){.t-grid2,.t-ex{grid-template-columns:1fr}.t-q li{flex-direction:column;align-items:stretch}}
+#t-print{display:none}
+@media print{
+  html:has(body.t-printing),html body.t-printing{display:block!important;background:#fff!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important}
+  html:has(body.t-printing)::after{content:none!important;display:none!important}
+  body.t-printing>*:not(#t-print){display:none!important}
+  body.t-printing #t-print{display:block!important;color:#000!important;font-size:12px}
+  #t-print *{color:#000!important;background:#fff!important;border-color:#999!important}
+  #t-print .t-cert{break-inside:auto;border:1px solid #999}
+  #t-print .t-kv th,#t-print .t-kv td{padding:4px 8px 4px 0}
+}
+
+</style>
+</head>
+<body>
+<header class="x-head"><div class="x-wrap">
+<h1>India OSINT &amp; Compliance Toolkit</h1>
+<p class="x-lede">Offline edition for air-gapped forensic workstations. One file, no network access: the page's own security policy blocks every connection, so files, hashes and headers stay on this machine. Links to outside sites (searches, VirusTotal and similar) only work if this computer is online and you choose to open them.</p>
+<p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p>
+<nav class="t-nav" aria-label="Tools"><a class="x-btn" href="#hash">1 · Hash &amp; s.63 certificate</a><a class="x-btn o" href="#osint">2 · OSINT builder</a><a class="x-btn o" href="#exif">3 · EXIF inspector</a><a class="x-btn o" href="#email">4 · Header &amp; domain triage</a><a class="x-btn o" href="#clock">5 · Compliance clock</a></nav>
+</div></header>
+<main>
+<section class="x-sec" id="hash"><div class="x-wrap"><span class="x-lab">Tool 1</span><h2 style="margin:14px 0 10px">BSA section 63(4) evidence hash and Schedule certificate.</h2><p class="x-lede" style="max-width:820px;margin-bottom:18px">Drop a file to compute its SHA-256, SHA-512 and SHA-1 values on this device, fill in the custody details, and print a two-part certificate laid out on the Schedule to section 63(4)(c) of the Bharatiya Sakshya Adhiniyam, 2023: Part A for the party, Part B for the expert.</p><p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p><div class="t-card"><label class="t-drop" id="hz" tabindex="0"><b>Drop a file here, or choose one</b><span class="t-mu">Any file type. It is read into this browser tab only.</span><input type="file" id="hf"></label><h3 class="t-h3">Part A: the party or device custodian</h3><div class="t-grid2"><label class="t-f">Name<input id="aname" maxlength="120"></label><label class="t-f">Son / daughter / spouse of (optional)<input id="arel" maxlength="120"></label><label class="t-f t-w2">Residing or employed at<input id="aaddr" maxlength="300"></label></div><p class="t-f" style="margin:14px 0 6px">Source of the electronic record (tick all that apply)</p><div class="t-cks" role="group"><label><input type="checkbox" name="adev" value="Computer / Storage Media"> Computer / Storage Media</label><label><input type="checkbox" name="adev" value="DVR"> DVR</label><label><input type="checkbox" name="adev" value="Mobile"> Mobile</label><label><input type="checkbox" name="adev" value="Flash Drive"> Flash Drive</label><label><input type="checkbox" name="adev" value="CD/DVD"> CD/DVD</label><label><input type="checkbox" name="adev" value="Server"> Server</label><label><input type="checkbox" name="adev" value="Cloud"> Cloud</label><label><input type="checkbox" name="adev" value="Other"> Other</label></div><div class="t-grid2" style="margin-top:12px"><label class="t-f">Make and model<input id="amake" maxlength="120"></label><label class="t-f">Colour<input id="acolour" maxlength="60"></label><label class="t-f">Serial number<input id="aserial" maxlength="120"></label><label class="t-f">IMEI / UIN / UID / MAC / Cloud ID<input id="aid" maxlength="160"></label><label class="t-f t-w2">Any other relevant information<input id="aother" maxlength="300"></label></div><p class="t-f" style="margin:14px 0 6px">The device or source is (tick all that apply)</p><div class="t-cks" role="group"><label><input type="checkbox" name="aown" value="Owned"> Owned</label><label><input type="checkbox" name="aown" value="Maintained"> Maintained</label><label><input type="checkbox" name="aown" value="Managed"> Managed</label><label><input type="checkbox" name="aown" value="Operated"> Operated</label></div><div class="t-grid2" style="margin-top:12px"><label class="t-f">Place<input id="aplace" maxlength="120"></label></div><h3 class="t-h3">Part B: the expert</h3><div class="t-grid2"><label class="t-f">Expert name<input id="bname" maxlength="120"></label><label class="t-f">Qualification and designation<input id="bqual" maxlength="200"></label><label class="t-f">Independent hash verification<select id="bver"><option value="">Not yet verified (leave for the expert)</option><option value="match">Recomputed: the hash values match</option><option value="nomatch">Recomputed: the hash values do not match</option></select></label><label class="t-f">Place<input id="bplace" maxlength="120"></label></div><p class="t-mu" style="margin-top:10px">Leave Part B blank to print it as a form for the expert to complete by hand.</p><div id="hout" aria-live="polite"></div><div class="t-cta"><p><b>Part A alone is not enough.</b> Under section 63(4) of the BSA the certificate needs Part B, signed by an expert who has checked the record and its hash values. The Supreme Court upheld this two-part requirement in May 2026 (Pune Bar Association).</p><a class="x-btn" href="https://shoebhakim.com/appointments/#enquiry30" target="_blank" rel="noopener noreferrer">Request Part B Expert Hash Certification</a></div></div></div></section><section class="x-sec x-tint" id="osint"><div class="x-wrap"><span class="x-lab">Tool 2</span><h2 style="margin:14px 0 10px">Indian OSINT and due-diligence search builder.</h2><p class="x-lede" style="max-width:820px;margin-bottom:18px">Enter a name, a domain or a CIN/GSTIN and get ready-made searches for company records, court and tribunal orders, regulator documents, adverse media and what a domain exposes. The queries are built here; a search runs only when you press its button.</p><p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p><div class="t-card"><div class="t-grid2"><label class="t-f">Entity or person name<input id="on" maxlength="150" placeholder="e.g. Example Fintech Private Limited"></label><label class="t-f">Domain<input id="od" maxlength="200" placeholder="example.com"></label><label class="t-f">CIN or GSTIN<input id="oc" maxlength="25" placeholder="U12345MH2020PTC123456"></label></div><div id="oout"></div><p class="t-mu" style="margin-top:14px">Searches open Google in a new tab with your query. Use them for due diligence on entities you have a reason to assess, and do not download or reuse personal data that a search exposes. For the official registers themselves, see the <a href="https://shoebhakim.com/intelligence/#directory" target="_blank" rel="noopener noreferrer">verification directory</a>.</p></div></div></section><section class="x-sec" id="exif"><div class="x-wrap"><span class="x-lab">Tool 3</span><h2 style="margin:14px 0 10px">Image EXIF and tamper-check inspector.</h2><p class="x-lede" style="max-width:820px;margin-bottom:18px">Read the camera, software, dates and GPS position stored inside a JPEG or TIFF, see which signs point to editing, and download a copy with the metadata removed.</p><p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p><div class="t-card"><label class="t-drop" id="ez" tabindex="0"><b>Drop a JPEG or TIFF image here, or choose one</b><span class="t-mu">The image is read and previewed in this tab only.</span><input type="file" id="ef" accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff"></label><div id="eout" aria-live="polite"></div></div></div></section><section class="x-sec x-tint" id="email"><div class="x-wrap"><span class="x-lab">Tool 4</span><h2 style="margin:14px 0 10px">Email header and lookalike domain triage.</h2><p class="x-lede" style="max-width:820px;margin-bottom:18px">Paste the full headers of a suspicious email to see its route, whether the From address matches the Return-Path and Reply-To, and the SPF, DKIM and DMARC results. Paste a link or domain to check it for punycode and look-alike characters.</p><p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p><div class="t-card"><label class="t-f">Raw email headers<textarea id="mh" spellcheck="false" placeholder="In Gmail: open the message, ⋮ then Show original, and copy everything above the message body."></textarea></label><div id="mout" aria-live="polite"></div><label class="t-f" style="margin-top:20px">Suspicious link or domain<input id="md" maxlength="500" spellcheck="false" placeholder="https://xn--pple-43d.com/login"></label><div id="dout" aria-live="polite"></div></div></div></section><section class="x-sec" id="clock"><div class="x-wrap"><span class="x-lab">Tool 5</span><h2 style="margin:14px 0 10px">Indian statutory incident and compliance clock.</h2><p class="x-lede" style="max-width:820px;margin-bottom:18px">Pick the obligation, enter when the clock started, and get the deadline in IST with the time left and the first steps to preserve evidence and contain the damage.</p><p class="t-badge">100% Local Browser Tool — Zero data leaves your device.</p><div class="t-card"><div class="t-grid2"><label class="t-f">Obligation<select id="ct"><option value="certin">CERT-In cyber incident report: 6 hours</option><option value="daksh">RBI DAKSH cyber incident report (commercial banks): 6 hours</option><option value="str">FIU-IND suspicious transaction report (PMLA): 7 working days</option><option value="dpdp">DPDP personal data breach, Rule 7: 72 hours</option><option value="posh">POSH Act: complaint, inquiry and action timelines</option></select></label><label class="t-f"><span id="clab">When the clock started, IST</span><input type="datetime-local" id="cd"></label><label class="t-f" id="cposh" hidden>Date and time the complaint was received, IST (optional)<input type="datetime-local" id="cr"></label></div><div class="t-acts"><button type="button" class="x-btn o t-sm" id="cnow">Use the time now</button></div><div id="cout" aria-live="polite"></div><div class="t-cta"><p><b>Need hands-on help inside the clock?</b> Book the H · Package enquiry: scoping call. 30 minutes on your incident, your reporting duties and what to preserve; the ₹2,889.94 booking fee is adjusted in the final fee.</p><a class="x-btn" href="https://shoebhakim.com/appointments/#enquiry30" target="_blank" rel="noopener noreferrer">Book a scoping call</a></div></div></div></section>
+</main>
+<footer class="x-foot"><div class="x-wrap">
+<p>Version 1.0.0 · MIT licence · Desk Works Labs. Online edition (no install): https://shoebhakim.com/tools/</p>
+<p>A calculator and worksheet, not legal advice. Check certificates against the official Schedule to the Bharatiya Sakshya Adhiniyam, 2023 before signing.</p>
+</div></footer>
+<script>
+/* India OSINT & Compliance Toolkit, offline edition — five browser tools. Everything below runs on the visitor's device:
+   files are read with FileReader, hashed with the Web Crypto API and parsed in this script.
+   Nothing is uploaded, stored or sent anywhere. The only network use is a link the visitor
+   chooses to click (a search, or a lookup on another site), which opens that site in a new tab.
+   No library, no tracking. 4 Dec 2026. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var IST = 'Asia/Kolkata';
+  var fmt = function (d, tz) {
+    return new Intl.DateTimeFormat('en-IN', { timeZone: tz, year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d) + (tz === 'UTC' ? ' UTC' : ' IST');
+  };
+  var bytes = function (n) { var u = ['bytes', 'KB', 'MB', 'GB']; var i = 0; var v = n; while (v >= 1024 && i < 3) { v /= 1024; i++; } return (i ? v.toFixed(2) + ' ' + u[i] + ' (' + n.toLocaleString('en-IN') + ' bytes)' : n.toLocaleString('en-IN') + ' bytes'); };
+  var hex = function (buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += a[i].toString(16).padStart(2, '0'); return s; };
+  var openTab = function (url) { var w = window.open(url, '_blank', 'noopener,noreferrer'); if (w) w.opener = null; };
+  function drop(zoneId, inputId, onFile) {
+    var z = $(zoneId), inp = $(inputId);
+    if (!z || !inp) return;
+    inp.addEventListener('change', function () { if (inp.files && inp.files[0]) onFile(inp.files[0]); });
+    ['dragenter', 'dragover'].forEach(function (e) { z.addEventListener(e, function (ev) { ev.preventDefault(); z.classList.add('on'); }); });
+    ['dragleave', 'drop'].forEach(function (e) { z.addEventListener(e, function (ev) { ev.preventDefault(); z.classList.remove('on'); }); });
+    z.addEventListener('drop', function (ev) { var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) onFile(f); });
+    z.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); inp.click(); } });
+  }
+  function printOnly(id) {
+    var src = $(id); if (!src) return;
+    var box = document.createElement('div'); box.id = 't-print'; box.innerHTML = src.innerHTML;
+    var acts = box.querySelectorAll('.t-acts'); for (var i = 0; i < acts.length; i++) acts[i].remove();
+    document.body.appendChild(box); document.body.classList.add('t-printing');
+    var done = function () { document.body.classList.remove('t-printing'); box.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500);
+  }
+  function readBuf(file) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsArrayBuffer(file); });
+  }
+
+  /* ---------- 1. BSA s.63(4) hash and Schedule certificate (Part A + Part B) ---------- */
+  var hashState = null;
+  drop('hz', 'hf', function (file) {
+    if (!window.crypto || !crypto.subtle) { $('hout').innerHTML = '<p class="t-warn">This browser does not offer the Web Crypto API here. Open the page over https in a current browser.</p>'; return; }
+    $('hout').innerHTML = '<p class="t-mu">Reading and hashing ' + esc(file.name) + ' on this device…</p>';
+    var t0 = new Date();
+    readBuf(file).then(function (buf) {
+      return Promise.all([crypto.subtle.digest('SHA-256', buf), crypto.subtle.digest('SHA-512', buf), crypto.subtle.digest('SHA-1', buf)]).then(function (d) {
+        hashState = { name: file.name, size: file.size, type: file.type || 'not reported by the browser', modified: file.lastModified ? new Date(file.lastModified) : null, at: t0, sha256: hex(d[0]), sha512: hex(d[1]), sha1: hex(d[2]) };
+        renderHash();
+      });
+    }).catch(function (e) { $('hout').innerHTML = '<p class="t-warn">The file could not be read (' + esc(e && e.message ? e.message : 'unknown error') + '). Very large files may exceed this browser\'s memory.</p>'; });
+  });
+  var v = function (id) { var e = $(id); return e ? e.value.trim() : ''; };
+  var ticked = function (name) { return Array.prototype.slice.call(document.querySelectorAll('input[name="' + name + '"]')).map(function (i) { return [i.value, i.checked]; }); };
+  var boxes = function (name) { return ticked(name).map(function (t) { return '<span class="t-box">' + (t[1] ? '[✓]' : '[ ]') + '</span> ' + esc(t[0]); }).join(' &nbsp; '); };
+  var line = function (val) { return val ? esc(val) : '______________________________'; };
+  var d24 = function (d) { var p = new Intl.DateTimeFormat('en-GB', { timeZone: IST, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d), g = function (t) { return (p.filter(function (x) { return x.type === t; })[0] || {}).value; }; return [g('day') + '/' + g('month') + '/' + g('year'), g('hour') + ':' + g('minute')]; };
+  function renderHash() {
+    var h = hashState; if (!h) return;
+    var row = function (k, val, mono) { return '<tr><th scope="row">' + k + '</th><td' + (mono ? ' class="t-mono"' : '') + '>' + val + '</td></tr>'; };
+    var at = d24(h.at), ver = v('bver');
+    var hashRows = row('Algorithm', '<span class="t-box">[ ]</span> SHA1 &nbsp; <span class="t-box">[✓]</span> SHA256 &nbsp; <span class="t-box">[ ]</span> MD5 &nbsp; <span class="t-box">[✓]</span> Other: SHA-512')
+      + row('SHA-256', esc(h.sha256), true) + row('SHA-512', esc(h.sha512), true) + row('SHA-1 (reference only)', esc(h.sha1), true);
+    var device = row('Source of the record', boxes('adev')) + row('Make and model', line(v('amake'))) + row('Colour', line(v('acolour'))) + row('Serial number', line(v('aserial')))
+      + row('IMEI / UIN / UID / MAC / Cloud ID', line(v('aid'))) + row('Any other relevant information', line(v('aother')));
+    var file = row('File name', esc(h.name)) + row('Size', esc(bytes(h.size))) + row('Type (as reported by the browser)', esc(h.type))
+      + row('File last modified (file system)', h.modified ? esc(fmt(h.modified, IST)) + '<br>' + esc(fmt(h.modified, 'UTC')) : 'not available')
+      + row('Hash computed', esc(fmt(h.at, IST)) + '<br>' + esc(fmt(h.at, 'UTC')));
+    var verTxt = ver === 'match' ? 'Recomputed independently: the hash values match those in Part A.' : ver === 'nomatch' ? 'Recomputed independently: the hash values DO NOT match those in Part A.' : '<span class="t-box">[ ]</span> match &nbsp; <span class="t-box">[ ]</span> do not match &nbsp; (to be completed by the expert)';
+    $('hout').innerHTML = '<div class="t-ws" id="hws"><h3>Certificate under section 63(4)(c) of the Bharatiya Sakshya Adhiniyam, 2023</h3>'
+      + '<p class="t-mu">Laid out on the Schedule to the Act and pre-filled on this device. Check it against the official text before signing, and enclose the hash report.</p>'
+      + '<div class="t-cert"><h4>Part A (to be filled by the party)</h4>'
+      + '<p class="t-decl">I, ' + line(v('aname')) + (v('arel') ? ', son / daughter / spouse of ' + esc(v('arel')) : ', son / daughter / spouse of ______________________') + ', residing or employed at ' + line(v('aaddr')) + ', do hereby solemnly affirm and sincerely state and submit as follows:</p>'
+      + '<p class="t-decl">I have produced the electronic record / output of the digital record taken from the following device or digital record source:</p>'
+      + '<table class="t-kv"><tbody>' + device + file + '</tbody></table>'
+      + '<p class="t-decl">The digital device or digital record source was under the lawful control of the person who regularly created, stored or processed information through it for the purposes of activities regularly carried on over the relevant period; information of the kind in the electronic record was regularly fed into it in the ordinary course of those activities; throughout the material part of that period it was operating properly, or, if it was not, any respect in which it was not operating properly or was out of operation did not affect the electronic record or its accuracy; and the information in the electronic record reproduces or is derived from information fed into the device in the ordinary course of those activities (section 63(2)).</p>'
+      + '<p class="t-decl">The device or source is (by me): ' + boxes('aown') + '</p>'
+      + '<p class="t-decl">I state that the hash value(s) of the electronic record(s) is / are as follows, obtained through the algorithm marked below (hash report enclosed):</p>'
+      + '<table class="t-kv"><tbody>' + hashRows + '</tbody></table>'
+      + '<p class="t-sign">Name and signature ____________________ &nbsp; Date (DD/MM/YYYY) ' + at[0] + ' &nbsp; Time (IST, 24h) ' + at[1] + ' &nbsp; Place ' + line(v('aplace')) + '</p></div>'
+      + '<div class="t-cert"><h4>Part B (to be filled by the expert)</h4>'
+      + '<p class="t-decl">I, ' + line(v('bname')) + ', son / daughter / spouse of ______________________, residing or employed at ______________________, ' + (v('bqual') ? esc(v('bqual')) : 'qualification and designation ______________________') + ', do hereby solemnly affirm and sincerely state and submit as follows:</p>'
+      + '<p class="t-decl">The produced electronic record / output of the digital record was obtained from the following device or digital record source:</p>'
+      + '<table class="t-kv"><tbody>' + device + row('File name', esc(h.name)) + '</tbody></table>'
+      + '<p class="t-decl">I state that the hash value(s) of the electronic record(s) is / are as follows, obtained through the algorithm marked below (hash report enclosed):</p>'
+      + '<table class="t-kv"><tbody>' + hashRows + row('Independent hash verification', verTxt) + '</tbody></table>'
+      + '<p class="t-sign">Name, designation and signature ____________________ &nbsp; Date (DD/MM/YYYY) ____________ &nbsp; Time (IST, 24h) ________ &nbsp; Place ' + line(v('bplace')) + '</p></div>'
+      + '<p class="t-mu">Hashes computed in the browser with the Web Crypto API; the file did not leave this device. Part A alone is incomplete: section 63(4) requires the certificate signed by the person in charge of the device and by an expert.</p></div>'
+      + '<div class="t-acts"><button type="button" class="x-btn" id="hprint">Print or save as PDF</button><button type="button" class="x-btn o" id="hcopy">Copy SHA-256</button></div>';
+    $('hprint').addEventListener('click', function () { printOnly('hws'); });
+    $('hcopy').addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(h.sha256).then(function () { $('hcopy').textContent = 'Copied'; }); });
+  }
+  var hashForm = $('hash');
+  if (hashForm) { hashForm.addEventListener('input', function (e) { if (hashState && e.target.id !== 'hf') renderHash(); }); hashForm.addEventListener('change', function (e) { if (hashState && e.target.id !== 'hf') renderHash(); }); }
+
+  /* ---------- 2. OSINT and due-diligence search builder ---------- */
+  var q = function (s) { return '"' + s.replace(/"/g, '') + '"'; };
+  var domOnly = function (s) { s = s.trim().toLowerCase(); try { if (/^https?:/.test(s)) s = new URL(s).hostname; } catch (e) {} return s.replace(/^www\./, '').replace(/\/.*$/, ''); };
+  var PRESETS = [
+    { id: 'mca', label: 'MCA / RoC filings', need: 'n', make: function (n, d, c) { return q(n) + ' (CIN OR DIN OR "Registrar of Companies" OR "master data")' + (c ? ' OR ' + q(c) : ''); } },
+    { id: 'court', label: 'NCLT and court orders', need: 'n', make: function (n) { return q(n) + ' (site:nclt.gov.in OR site:ecourts.gov.in OR site:sci.gov.in OR site:indiankanoon.org)'; } },
+    { id: 'reg', label: 'SEBI / RBI enforcement PDFs', need: 'n', make: function (n) { return q(n) + ' (site:sebi.gov.in OR site:rbi.org.in) filetype:pdf'; } },
+    { id: 'adverse', label: 'Adverse media', need: 'n', make: function (n) { return q(n) + ' (fraud OR arrested OR "money laundering" OR penalty OR "Enforcement Directorate" OR chargesheet OR "show cause")'; } },
+    { id: 'idno', label: 'CIN / GSTIN mentions', need: 'c', make: function (n, d, c) { return q(c); } },
+    { id: 'docs', label: 'Exposed documents on the domain', need: 'd', make: function (n, d) { return 'site:' + d + ' (filetype:pdf OR filetype:xlsx OR filetype:xls OR filetype:csv OR filetype:docx)'; } },
+    { id: 'subs', label: 'Subdomains', need: 'd', make: function (n, d) { return 'site:*.' + d + ' -site:www.' + d; } },
+    { id: 'dirs', label: 'Open directory listings', need: 'd', make: function (n, d) { return 'site:' + d + ' intitle:"index of"'; } }
+  ];
+  function buildOsint() {
+    var n = ($('on') || {}).value || '', d = domOnly(($('od') || {}).value || ''), c = (($('oc') || {}).value || '').trim().toUpperCase().replace(/\s+/g, '');
+    n = n.trim();
+    var out = '';
+    PRESETS.forEach(function (p) {
+      var ok = (p.need === 'n' && n) || (p.need === 'd' && d) || (p.need === 'c' && c);
+      var query = ok ? p.make(n, d, c) : '';
+      out += '<li><div><b>' + esc(p.label) + '</b><code>' + (query ? esc(query) : '<span class="t-mu">' + (p.need === 'n' ? 'needs a name' : p.need === 'd' ? 'needs a domain' : 'needs a CIN or GSTIN') + '</span>') + '</code></div>'
+        + (query ? '<button type="button" class="x-btn o t-sm" data-q="' + esc(query) + '">Search ↗</button>' : '') + '</li>';
+    });
+    var cinOk = !c || /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/.test(c) || /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(c);
+    $('oout').innerHTML = (c && !cinOk ? '<p class="t-warn">That does not look like a 21-character CIN or a 15-character GSTIN. Check it, or search it as text.</p>' : '') + '<ul class="t-q">' + out + '</ul>';
+  }
+  ['on', 'od', 'oc'].forEach(function (id) { var e = $(id); if (e) e.addEventListener('input', buildOsint); });
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-q]'); if (b) openTab('https://www.google.com/search?q=' + encodeURIComponent(b.getAttribute('data-q'))); });
+
+  /* ---------- 3. EXIF and tamper check ---------- */
+  var TAGS = { 0x010F: 'Make', 0x0110: 'Model', 0x0131: 'Software', 0x0132: 'Modified (DateTime)', 0x013B: 'Artist', 0x8298: 'Copyright', 0x0112: 'Orientation', 0x9003: 'Original (DateTimeOriginal)', 0x9004: 'Digitised (DateTimeDigitized)', 0x9010: 'Offset time', 0x9011: 'Offset time (original)', 0xA002: 'Pixel width', 0xA003: 'Pixel height', 0xA420: 'Unique image ID', 0xA434: 'Lens model', 0x8827: 'ISO' };
+  function parseTiff(dv, start) {
+    var le = dv.getUint16(start) === 0x4949;
+    var u16 = function (o) { return dv.getUint16(start + o, le); }, u32 = function (o) { return dv.getUint32(start + o, le); };
+    if (u16(2) !== 42) return null;
+    var out = {}, gps = {}, SIZES = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+    function val(type, count, off) {
+      var sz = (SIZES[type] || 1) * count, p = sz > 4 ? u32(off) : off;
+      if (p + sz > dv.byteLength - start) return null;
+      if (type === 2) { var s = ''; for (var i = 0; i < count; i++) { var ch = dv.getUint8(start + p + i); if (!ch) break; s += String.fromCharCode(ch); } return s.trim(); }
+      if (type === 3) return count === 1 ? u16(p) : null;
+      if (type === 4 || type === 9) return count === 1 ? u32(p) : null;
+      if (type === 5 || type === 10) { var a = []; for (var j = 0; j < count; j++) { var num = u32(p + j * 8), den = u32(p + j * 8 + 4); a.push(den ? num / den : 0); } return a; }
+      return null;
+    }
+    function ifd(off, target, kind, depth) {
+      if (depth > 3 || off < 8 || off + 2 > dv.byteLength - start) return;
+      var n = u16(off);
+      for (var i = 0; i < n; i++) {
+        var e = off + 2 + i * 12; if (e + 12 > dv.byteLength - start) break;
+        var tag = u16(e), type = u16(e + 2), count = u32(e + 4);
+        if (kind === 'main' && (tag === 0x8769 || tag === 0x8825)) { ifd(u32(e + 8), tag === 0x8825 ? gps : out, tag === 0x8825 ? 'gps' : 'main', depth + 1); continue; }
+        var v = val(type, count, e + 8);
+        if (v === null) continue;
+        if (kind === 'gps') target[tag] = v; else if (TAGS[tag]) target[TAGS[tag]] = v;
+      }
+    }
+    ifd(u32(4), out, 'main', 0);
+    if (gps[2] && gps[4]) {
+      var dms = function (a) { return a[0] + a[1] / 60 + a[2] / 3600; };
+      var lat = dms(gps[2]) * (gps[1] === 'S' ? -1 : 1), lon = dms(gps[4]) * (gps[3] === 'W' ? -1 : 1);
+      out['GPS latitude'] = lat.toFixed(6); out['GPS longitude'] = lon.toFixed(6);
+      if (gps[6]) out['GPS altitude (m)'] = Number(gps[6][0]).toFixed(1);
+    }
+    return out;
+  }
+  function parseImage(buf) {
+    var dv = new DataView(buf), res = { kind: '', exif: null, xmp: '' };
+    if (dv.byteLength > 4 && dv.getUint16(0) === 0xFFD8) {
+      res.kind = 'JPEG';
+      var o = 2;
+      while (o + 4 < dv.byteLength) {
+        if (dv.getUint8(o) !== 0xFF) break;
+        var m = dv.getUint8(o + 1), len = dv.getUint16(o + 2);
+        if (m === 0xDA || m === 0xD9) break;
+        if (m === 0xE1) {
+          var hdr = ''; for (var i = 0; i < 29 && o + 4 + i < dv.byteLength; i++) hdr += String.fromCharCode(dv.getUint8(o + 4 + i));
+          if (hdr.indexOf('Exif\0\0') === 0 && !res.exif) res.exif = parseTiff(dv, o + 10);
+          else if (hdr.indexOf('http://ns.adobe.com/xap/1.0/') === 0) { var x = ''; for (var k = o + 4; k < Math.min(o + 2 + len, dv.byteLength); k++) x += String.fromCharCode(dv.getUint8(k)); res.xmp += x; }
+        }
+        o += 2 + len;
+      }
+    } else if (dv.byteLength > 8 && (dv.getUint16(0) === 0x4949 || dv.getUint16(0) === 0x4D4D)) { res.kind = 'TIFF'; res.exif = parseTiff(dv, 0); }
+    return res;
+  }
+  var EDITORS = /(photoshop|lightroom|gimp|canva|snapseed|picsart|pixlr|affinity|paint\.net|faceapp|remini|photoroom|meitu|vsco|facetune|illustrator|adobe)/i;
+  var exifFile = null;
+  drop('ez', 'ef', function (file) {
+    exifFile = file;
+    readBuf(file).then(function (buf) {
+      var r = parseImage(buf), ex = r.exif || {}, flags = [], rows = '';
+      if (!r.kind) { $('eout').innerHTML = '<p class="t-warn">This is not a JPEG or TIFF file, so there is no EXIF block to read. PNG, WebP and HEIC are not covered here.</p>'; return; }
+      Object.keys(ex).forEach(function (k) { rows += '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(Array.isArray(ex[k]) ? ex[k].join(', ') : ex[k]) + '</td></tr>'; });
+      if (!r.exif || !Object.keys(ex).length) flags.push('No EXIF data. Common for screenshots, images saved from messaging apps or social media, and files that were cleaned or exported again. On its own this proves nothing; ask for the original file.');
+      if (ex.Software && EDITORS.test(ex.Software)) flags.push('The Software tag names an editing application (' + esc(ex.Software) + ').');
+      var xm = r.xmp.match(/(?:CreatorTool|xmp:CreatorTool)[="> ]+([^"<]{2,80})/);
+      if (xm && EDITORS.test(xm[1])) flags.push('The XMP block names an editing tool (' + esc(xm[1].trim()) + ').');
+      if (/photoshop:|xmpMM:History|stEvt:action="(saved|derived|converted)"/.test(r.xmp)) flags.push('The XMP block carries an edit or save history.');
+      if (ex['Modified (DateTime)'] && ex['Original (DateTimeOriginal)'] && ex['Modified (DateTime)'] !== ex['Original (DateTimeOriginal)']) flags.push('The modified date differs from the original capture date.');
+      if (ex['GPS latitude']) flags.push('The file carries GPS coordinates. Remove them before sharing the image with anyone who should not know the location.');
+      var gps = ex['GPS latitude'] ? '<p><a class="t-link" href="https://www.openstreetmap.org/?mlat=' + ex['GPS latitude'] + '&amp;mlon=' + ex['GPS longitude'] + '#map=17/' + ex['GPS latitude'] + '/' + ex['GPS longitude'] + '" target="_blank" rel="noopener noreferrer">Open the location on OpenStreetMap ↗</a> <span class="t-mu">(this link sends the coordinates to that site)</span></p>' : '';
+      var url = URL.createObjectURL(file);
+      $('eout').innerHTML = '<div class="t-ex"><img src="' + url + '" alt="Preview of the selected image" class="t-prev"><div><p><b>' + esc(file.name) + '</b> · ' + esc(r.kind) + ' · ' + esc(bytes(file.size)) + '</p>'
+        + (flags.length ? '<ul class="t-flags">' + flags.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' : '<p class="t-ok">No editing-software tag and no date mismatch found in the metadata.</p>')
+        + '<p class="t-mu">Metadata can be edited or removed, so these are leads, not proof. For evidence, keep the original file untouched and hash it in tool 1.</p>' + gps + '</div></div>'
+        + (rows ? '<table class="t-kv"><tbody>' + rows + '</tbody></table>' : '')
+        + (r.kind === 'JPEG' ? '<div class="t-acts"><button type="button" class="x-btn" id="esan">Download sanitized copy</button><span class="t-mu">Redrawn without EXIF, GPS or XMP. The copy is a new file with a different hash: never use it in place of the original as evidence.</span></div>' : '<p class="t-mu">Browsers cannot redraw TIFF files, so no sanitized copy is offered for this one.</p>');
+      var b = $('esan'); if (b) b.addEventListener('click', sanitize);
+    });
+  });
+  function sanitize() {
+    if (!exifFile) return;
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = exifFile.name.replace(/\.[^.]+$/, '') + '-sanitized.jpg';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, 'image/jpeg', 0.92);
+    };
+    img.src = URL.createObjectURL(exifFile);
+  }
+
+  /* ---------- 4. Email header and lookalike domain triage ---------- */
+  function unfold(raw) { return raw.replace(/\r\n/g, '\n').replace(/\n[ \t]+/g, ' '); }
+  function headers(raw) {
+    var out = []; unfold(raw).split('\n').forEach(function (l) { var m = l.match(/^([A-Za-z0-9-]+):\s*(.*)$/); if (m) out.push([m[1].toLowerCase(), m[2]]); });
+    return out;
+  }
+  var addrOf = function (v) { var m = (v || '').match(/<([^>]+)>/); var a = (m ? m[1] : v || '').trim().replace(/^["']|["']$/g, ''); var e = a.match(/[^\s<>"]+@[^\s<>"]+/); return e ? e[0].toLowerCase() : ''; };
+  var domain = function (a) { return a.indexOf('@') > 0 ? a.split('@')[1].replace(/[>\s]/g, '') : ''; };
+  var org = function (d) { var p = d.split('.'); var two = /\.(co|com|net|org|gov|ac|edu|res|nic)\.[a-z]{2}$/.test(d); return p.slice(two ? -3 : -2).join('.'); };
+  function triageHeaders() {
+    var raw = ($('mh') || {}).value || ''; if (!raw.trim()) { $('mout').innerHTML = ''; return; }
+    var h = headers(raw), get = function (k) { for (var i = 0; i < h.length; i++) if (h[i][0] === k) return h[i][1]; return ''; }, all = function (k) { return h.filter(function (x) { return x[0] === k; }).map(function (x) { return x[1]; }); };
+    var from = addrOf(get('from')), rp = addrOf(get('return-path')), rt = addrOf(get('reply-to')), sender = addrOf(get('sender'));
+    var fd = domain(from), checks = [];
+    var cmp = function (label, a) { var d = domain(a); if (!a) return; checks.push([org(d) === org(fd) ? 'ok' : 'warn', label + ': ' + a + (org(d) === org(fd) ? ' (same organisation domain as From)' : ' (differs from the From domain ' + fd + ')')]); };
+    if (from) checks.push(['info', 'From: ' + from]); else checks.push(['warn', 'No From address found.']);
+    cmp('Return-Path', rp); cmp('Reply-To', rt); cmp('Sender', sender);
+    var mid = get('message-id'); var md = (mid.match(/@([^>\s]+)/) || [])[1] || '';
+    if (md) checks.push([org(md.toLowerCase()) === org(fd) ? 'ok' : 'info', 'Message-ID domain: ' + md + (org(md.toLowerCase()) === org(fd) ? '' : ' (differs from From; normal for many mail services, worth a look otherwise)')]);
+    var ar = all('authentication-results').join(' ; ') + ' ; ' + all('arc-authentication-results').join(' ; ');
+    var res = function (k) { var m = ar.match(new RegExp('\\b' + k + '=([a-z]+)', 'i')); return m ? m[1].toLowerCase() : ''; };
+    var spf = res('spf') || ((get('received-spf').match(/^\s*([a-z]+)/i) || [])[1] || '').toLowerCase(), dkim = res('dkim'), dmarc = res('dmarc');
+    var badge = function (n, v) { var cls = v === 'pass' ? 'ok' : (v === '' ? 'info' : 'warn'); return '<span class="t-b ' + cls + '">' + n + ': ' + (v || 'not found') + '</span>'; };
+    var hd = (ar.match(/header\.from=([^\s;]+)/i) || [])[1], dd = (ar.match(/header\.d=([^\s;]+)/i) || [])[1];
+    if (dd && fd && org(dd.toLowerCase()) !== org(fd)) checks.push(['warn', 'DKIM signature domain (' + dd + ') differs from the From domain.']);
+    if (hd && fd && org(hd.toLowerCase()) !== org(fd)) checks.push(['warn', 'Authentication results were evaluated for ' + hd + ', not the visible From domain.']);
+    var rec = all('received').reverse(), hops = '';
+    var prev = null;
+    rec.forEach(function (r, i) {
+      var f = (r.match(/\bfrom\s+(\S+(?:\s+\([^)]*\))?)/i) || [])[1] || '—', by = (r.match(/\bby\s+(\S+)/i) || [])[1] || '—', w = (r.match(/\bwith\s+(\S+)/i) || [])[1] || '', dt = r.split(';').pop().trim(), t = Date.parse(dt);
+      var ip = (r.match(/\[(\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f:]{6,})\]/i) || [])[1] || '';
+      var delay = (prev && !isNaN(t)) ? Math.round((t - prev) / 1000) : null; if (!isNaN(t)) prev = t;
+      hops += '<tr><td>' + (i + 1) + '</td><td>' + esc(f) + (ip ? '<br><span class="t-mono">' + esc(ip) + '</span>' : '') + '</td><td>' + esc(by) + '</td><td>' + esc(w) + '</td><td>' + (isNaN(t) ? esc(dt) : esc(fmt(new Date(t), IST))) + (delay !== null ? '<br><span class="t-mu">' + (delay < 0 ? 'clock skew ' : '+') + Math.abs(delay) + ' s</span>' : '') + '</td></tr>';
+    });
+    $('mout').innerHTML = '<div class="t-badges">' + badge('SPF', spf) + badge('DKIM', dkim) + badge('DMARC', dmarc) + '</div>'
+      + '<ul class="t-checks">' + checks.map(function (c) { return '<li class="' + c[0] + '">' + esc(c[1]) + '</li>'; }).join('') + '</ul>'
+      + (hops ? '<h3 class="t-h3">Routing hops, oldest first</h3><div class="t-scroll"><table class="t-tbl"><thead><tr><th>#</th><th>From</th><th>By</th><th>With</th><th>Time</th></tr></thead><tbody>' + hops + '</tbody></table></div><p class="t-mu">Hops added below the first server you control can be forged by the sender; trust starts at your own mail server.</p>' : '<p class="t-mu">No Received lines found. Paste the full header block, not just the visible fields.</p>');
+  }
+  var mh = $('mh'); if (mh) mh.addEventListener('input', triageHeaders);
+
+  /* punycode (RFC 3492) decoding, for showing what an xn-- label really says */
+  function puny(label) {
+    var base = 36, tmin = 1, tmax = 26, skew = 38, damp = 700, n = 128, i = 0, bias = 72, out = [];
+    var d = label.lastIndexOf('-'); if (d > 0) for (var j = 0; j < d; j++) out.push(label.charCodeAt(j));
+    var adapt = function (delta, num, first) { delta = first ? Math.floor(delta / damp) : delta >> 1; delta += Math.floor(delta / num); var k = 0; while (delta > ((base - tmin) * tmax) >> 1) { delta = Math.floor(delta / (base - tmin)); k += base; } return k + Math.floor((base - tmin + 1) * delta / (delta + skew)); };
+    for (var idx = d > 0 ? d + 1 : 0; idx < label.length;) {
+      var oldi = i, w = 1;
+      for (var k = base; ; k += base) {
+        if (idx >= label.length) return null;
+        var cp = label.charCodeAt(idx++), digit = (cp >= 48 && cp < 58) ? cp - 22 : (cp >= 65 && cp < 91) ? cp - 65 : (cp >= 97 && cp < 123) ? cp - 97 : base;
+        if (digit >= base) return null;
+        i += digit * w; var t = k <= bias ? tmin : (k >= bias + tmax ? tmax : k - bias); if (digit < t) break; w *= base - t;
+      }
+      bias = adapt(i - oldi, out.length + 1, oldi === 0); n += Math.floor(i / (out.length + 1)); i %= (out.length + 1); out.splice(i++, 0, n);
+    }
+    return String.fromCodePoint.apply(null, out);
+  }
+  function script(ch) { var c = ch.codePointAt(0); if (c < 0x80) return 'Latin'; if (c >= 0x0400 && c <= 0x04FF) return 'Cyrillic'; if (c >= 0x0370 && c <= 0x03FF) return 'Greek'; if (c >= 0x0900 && c <= 0x097F) return 'Devanagari'; if (c >= 0x00C0 && c <= 0x024F) return 'Latin (accented)'; if (c >= 0x0600 && c <= 0x06FF) return 'Arabic'; return 'Other'; }
+  function triageDomain() {
+    var raw = (($('md') || {}).value || '').trim(); if (!raw) { $('dout').innerHTML = ''; return; }
+    var host = '';
+    try { host = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : 'http://' + raw).hostname; } catch (e) { $('dout').innerHTML = '<p class="t-warn">That is not a valid URL or domain.</p>'; return; }
+    var labels = host.split('.'), uni = labels.map(function (l) { return /^xn--/i.test(l) ? (puny(l.slice(4)) || l) : l; }).join('.');
+    var notes = [];
+    if (/xn--/i.test(host)) notes.push(['warn', 'Punycode (internationalised) domain. It displays as "' + uni + '" but is registered as "' + host + '".']);
+    var scripts = {}; Array.from(uni.replace(/[.\-0-9]/g, '')).forEach(function (ch) { scripts[script(ch)] = 1; });
+    var sk = Object.keys(scripts); if (sk.length > 1) notes.push(['warn', 'Mixed scripts in one name: ' + sk.join(', ') + '. A classic homograph trick (for example a Cyrillic "а" in place of a Latin "a").']);
+    var skel = host.toLowerCase().replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/[0]/g, 'o').replace(/[1l|]/g, 'i').replace(/5/g, 's');
+    if (skel !== host.toLowerCase() && !/xn--/.test(host)) notes.push(['info', 'Look-alike characters (rn/m, vv/w, 0/o, 1/l): read as "' + skel + '". Compare it with the real brand domain.']);
+    if (labels.length > 4) notes.push(['info', 'Many sub-levels (' + labels.length + '). Long hostnames are often used to hide the real domain at the end.']);
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) notes.push(['warn', 'A bare IP address instead of a domain name.']);
+    if (/-(login|secure|verify|kyc|update|support|account)|(login|secure|verify|kyc|update)-/.test(host)) notes.push(['info', 'Security or KYC words in the hostname, common in phishing.']);
+    if (!notes.length) notes.push(['ok', 'No punycode, mixed scripts or look-alike characters found. That does not make the site safe.']);
+    var d = encodeURIComponent(host);
+    $('dout').innerHTML = '<p>Hostname: <span class="t-mono">' + esc(host) + '</span>' + (uni !== host ? ' · displays as <span class="t-mono">' + esc(uni) + '</span>' : '') + '</p>'
+      + '<ul class="t-checks">' + notes.map(function (c) { return '<li class="' + c[0] + '">' + esc(c[1]) + '</li>'; }).join('') + '</ul>'
+      + '<p class="t-mu">Pivot links open the other site in a new tab and send it this hostname. Nothing is sent until you click.</p><div class="t-acts">'
+      + [['VirusTotal', 'https://www.virustotal.com/gui/domain/' + d], ['urlscan.io', 'https://urlscan.io/domain/' + d], ['crt.sh certificates', 'https://crt.sh/?q=' + d], ['Wayback Machine', 'https://web.archive.org/web/*/' + d + '*']]
+        .map(function (p) { return '<a class="x-btn o t-sm" href="' + p[1] + '" target="_blank" rel="noopener noreferrer">' + p[0] + ' ↗</a>'; }).join('') + '</div>';
+  }
+  var md = $('md'); if (md) md.addEventListener('input', triageDomain);
+
+  /* ---------- 5. Statutory clock ---------- */
+  var CLOCKS = {
+    certin: { label: 'CERT-In cyber incident report', hours: 6, from: 'noticing the incident or being told of it', law: 'CERT-In Directions of 28 April 2022 under section 70B(6) of the IT Act, 2000.', acts: ['Report to CERT-In in the prescribed format with what is known; send updates as the picture firms up.', 'Isolate affected systems without wiping or rebuilding them.', 'Preserve logs (the Directions require 180 days of logs, kept in India) and system clocks synced to the NTP source.', 'Take forensic images and record hash values; start a chain-of-custody log.', 'Name one incident owner and keep a timestamped decision log.'] },
+    daksh: { label: 'RBI cyber incident report on DAKSH', hours: 6, from: 'detection', law: 'RBI Cybersecurity Directions for commercial banks, 31 July 2026 (DAKSH within six hours of detection, with notice to CERT-In). NBFCs, co-operative and other banks follow their own RBI frameworks: check yours.', acts: ['File the incident on DAKSH with what is known, and notify CERT-In.', 'Contain: isolate affected systems and vendor connections; keep evidence intact.', 'Preserve core, channel and security logs; image affected hosts and record hash values.', 'Assess customer impact and fraud exposure; prepare holds and customer communication.', 'Brief the CISO and senior management in writing, with times.'] },
+    str: { label: 'PMLA suspicious transaction report to FIU-IND', workdays: 7, from: 'being satisfied that the transaction is suspicious', law: 'Rule 8 of the PML (Maintenance of Records) Rules, 2005: within seven working days. This clock skips Saturdays and Sundays only; deduct public and bank holidays yourself.', acts: ['Record when and why the suspicion was formed, and by whom.', 'Do not tip off the customer or anyone connected to the account.', 'Preserve KYC, transaction, device and login records for the whole pattern, not just one transaction.', 'Apply any hold or monitoring your policy and the law allow.', 'Route the case to the Principal Officer for filing on FINGate.'] },
+    dpdp: { label: 'DPDP personal data breach (Rule 7)', hours: 72, from: 'becoming aware of the breach', law: 'DPDP Rules, 2025, Rule 7: intimation to the Board and each affected person without delay, and a detailed report to the Board within 72 hours (or a longer time the Board allows in writing). Rule 7 applies from 13 May 2027. If it is also a cyber incident, the CERT-In six-hour report applies too.', acts: ['Establish what data, whose, how many people and since when.', 'Send the first intimation to the Board without delay.', 'Contain: revoke access, rotate credentials, stop the leak path.', 'Draft the notice to affected people in plain language (what happened, likely impact, what they should do, who to contact).', 'Preserve the evidence of the breach with hash values.'] },
+    posh: { label: 'POSH Act timelines', posh: true, law: 'Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013: complaint within three months of the incident (or the last of a series), extendable by up to three months; inquiry completed within 90 days; report within 10 days of the inquiry; employer acts within 60 days of the report.', acts: ['Acknowledge the complaint in writing and keep it confidential.', 'Offer interim relief if asked (transfer, leave, restraint on the respondent).', 'Preserve chats, emails and recordings on the original devices; record hash values.', 'Send the complaint to the respondent within the time the Rules set and fix the hearing schedule.', 'Limit access to Internal Committee members; no forwarding of images or chats.'] }
+  };
+  function istInput(v) { var m = (v || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (!m) return null; return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 330 * 60000); }
+  function istDay(d) { return new Date(d.getTime() + 330 * 60000); }
+  function addWorkdays(d, n) { var t = new Date(d.getTime()), added = 0; while (added < n) { t = new Date(t.getTime() + 86400000); var wd = istDay(t).getUTCDay(); if (wd !== 0 && wd !== 6) added++; } return t; }
+  function addMonths(d, n) { var x = istDay(d); var y = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + n, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes())); return new Date(y.getTime() - 330 * 60000); }
+  function left(t) { var ms = t - Date.now(); if (ms <= 0) return '<span class="t-b warn">passed ' + span(-ms) + ' ago</span>'; return '<span class="t-b ' + (ms < 6 * 3600000 ? 'warn' : 'info') + '">' + span(ms) + ' left</span>'; }
+  function span(ms) { var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return (d ? d + 'd ' : '') + h + 'h ' + (m % 60) + 'm'; }
+  function clock() {
+    var k = ($('ct') || {}).value, c = CLOCKS[k], start = istInput(($('cd') || {}).value);
+    $('clab').textContent = c && c.posh ? 'Date and time of the incident (or the last one in a series), IST' : 'When the clock started (' + (c ? c.from : '') + '), IST';
+    $('cposh').hidden = !(c && c.posh);
+    if (!c || !start) { $('cout').innerHTML = '<p class="t-mu">Pick an incident type and enter the date and time.</p>'; return; }
+    var rows = [];
+    if (c.posh) {
+      rows.push(['Complaint to be filed by', addMonths(start, 3)]);
+      rows.push(['Latest, if the Committee extends the time', addMonths(start, 6)]);
+      var rc = istInput(($('cr') || {}).value);
+      if (rc) { var inq = new Date(rc.getTime() + 90 * 86400000), rep = new Date(inq.getTime() + 10 * 86400000); rows.push(['Inquiry to be completed by (90 days from the complaint)', inq]); rows.push(['Report to the employer by (10 days after the inquiry)', rep]); rows.push(['Employer to act by (60 days from a report on that date)', new Date(rep.getTime() + 60 * 86400000)]); }
+    } else if (c.workdays) rows.push(['Deadline (' + c.workdays + ' working days)', addWorkdays(start, c.workdays)]);
+    else rows.push(['Deadline (' + c.hours + ' hours)', new Date(start.getTime() + c.hours * 3600000)]);
+    $('cout').innerHTML = '<h3 class="t-h3">' + esc(c.label) + '</h3><table class="t-kv"><tbody><tr><th scope="row">Clock started</th><td>' + esc(fmt(start, IST)) + '</td></tr>'
+      + rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td><b>' + esc(fmt(r[1], IST)) + '</b> ' + left(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>'
+      + '<p class="t-mu">' + esc(c.law) + ' A calculator, not legal advice: the rule itself governs.</p>'
+      + '<h3 class="t-h3">First 24 hours: preserve and contain</h3><ol class="t-ol">' + c.acts.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>'
+      + '<div class="t-acts"><button type="button" class="x-btn o" id="cprint">Print</button></div>';
+    $('cprint').addEventListener('click', function () { printOnly('cout'); });
+  }
+  ['ct', 'cd', 'cr'].forEach(function (id) { var e = $(id); if (e) { e.addEventListener('input', clock); e.addEventListener('change', clock); } });
+  var nowBtn = $('cnow');
+  if (nowBtn) nowBtn.addEventListener('click', function () { var t = istDay(new Date()); $('cd').value = t.toISOString().slice(0, 16); clock(); });
+
+  buildOsint(); clock();
+})();
+
+</script>
+</body>
+</html>

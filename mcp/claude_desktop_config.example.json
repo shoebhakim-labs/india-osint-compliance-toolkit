@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "india-osint-compliance": {
+      "command": "python3",
+      "args": ["/path/to/india-osint-compliance-toolkit/mcp/server.py"],
+      "env": { "INDIAKIT_ALLOWED_DIR": "/path/to/evidence" }
+    }
+  }
+}
