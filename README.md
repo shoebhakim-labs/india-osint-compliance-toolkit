@@ -33,7 +33,7 @@ Copy `offline/india-osint-compliance-toolkit.html` to the workstation and open i
 ## 2. Command line (Python 3.9+, no dependencies)
 
 ```bash
-git clone https://github.com/deskworkslabs/india-osint-compliance-toolkit
+git clone https://github.com/shoebhakim-labs/india-osint-compliance-toolkit
 cd india-osint-compliance-toolkit
 
 # BSA s.63(4): hash a file and print Part A + Part B
@@ -107,8 +107,7 @@ python3 -m unittest discover -s tests -v
 
 - **Browser tools (no install):** https://shoebhakim.com/tools/
 - **Part B expert hash certification and scoping calls:** https://shoebhakim.com/appointments/#enquiry30
-- **Desk Works Labs consulting:** https://shoebhakim.com/desk-works-labs/
-- **Offline and affidavit bundles:** https://ethanhakim.in/
+- **Labs and consulting:** https://shoebhakim.com/labs/
 
 ## Licence
 
