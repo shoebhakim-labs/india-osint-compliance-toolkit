@@ -1,0 +1,35 @@
+name: repo-guard
+
+# Repo rule (18 Dec 2026): no secrets, and nothing from a paid lab or
+# product, in any repo. See .github/REPO-RULES.md.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gacts/gitleaks@v1
+
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block files that must never be in a repo
+        run: |
+          bad=$(git ls-files | grep -Ei '(^|/)(\.env(\..*)?|.*access-codes.*\.csv|users\.json|.*\.pem|.*\.key|.*\.p12|id_rsa.*|config\.php|.*\.sqlite3?)$' | grep -viE '\.(sample|example)' || true)
+          if [ -n "$bad" ]; then echo "Files that must not be committed:"; echo "$bad"; exit 1; fi
+      - name: Block paid lab material in public repos
+        if: github.event.repository.private == false
+        run: |
+          bad=$(git ls-files | grep -Ei '(^|/)(_private|answers?|answer-key|playbooks?|scoring|workbench|paid)(/|$)' || true)
+          if [ -n "$bad" ]; then echo "Paid lab material in a public repo:"; echo "$bad"; exit 1; fi
